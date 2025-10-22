@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{layouts/base :: layout(~{::title}, ~{::content}, ~{::script})}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil</title>
+    <link rel="stylesheet" th:href="@{/css/Miempresa.css}">
+</head>
+
+<body>
+    <div th:fragment="content">
+        <div class="container py-5">
+            <h1 class="mb-4">Mi Perfil</h1>
+            
+            <div th:if="${usuario}">
+                <!-- Logo de la aplicación -->
+                <div class="logo-empresa text-center mb-4">
+                    <img th:src="@{/IMG/logoHuntech.png}" alt="Logo HuntTech" class="img-fluid company-logo-img" style="max-height: 120px;">
+                </div>
+
+                <!-- Información del Usuario -->
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h3 class="mb-0">Información Personal</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="info-item">
+                                    <strong>Nombre Completo:</strong>
+                                    <span th:text="${usuario.nombreCompleto}"></span>
+                                </div>
+                                <div class="info-item">
+                                    <strong>Email:</strong>
+                                    <span th:text="${usuario.email}"></span>
+                                </div>
+                                <div class="info-item">
+                                    <strong>Teléfono:</strong>
+                                    <span th:text="${usuario.telefono ?: 'No especificado'}"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-item">
+                                    <strong>Rol:</strong>
+                                    <span th:text="${usuario.rol.nombreRol}" class="badge bg-primary"></span>
+                                </div>
+                                <div class="info-item">
+                                    <strong>Estado:</strong>
+                                    <span th:if="${usuario.activo}" class="badge bg-success">Activo</span>
+                                    <span th:unless="${usuario.activo}" class="badge bg-danger">Inactivo</span>
+                                </div>
+                                <div class="info-item">
+                                    <strong>Fecha de Registro:</strong>
+                                    <span th:text="${#temporals.format(usuario.fechaCreacion, 'dd/MM/yyyy HH:mm')}"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Información del Cliente (si aplica) -->
+                <div class="card shadow-sm mt-4" th:if="${cliente}">
+                    <div class="card-header bg-info text-white">
+                        <h3 class="mb-0">Información del Cliente</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="info-item">
+                                    <strong>Empresa:</strong>
+                                    <span th:text="${cliente.empresa ?: 'No especificada'}"></span>
+                                </div>
+                                <div class="info-item">
+                                    <strong>Teléfono de Contacto:</strong>
+                                    <span th:text="${cliente.telefono ?: 'No especificado'}"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-item">
+                                    <strong>Estado del Cliente:</strong>
+                                    <span th:if="${cliente.activo}" class="badge bg-success">Activo</span>
+                                    <span th:unless="${cliente.activo}" class="badge bg-danger">Inactivo</span>
+                                </div>
+                                <div class="info-item">
+                                    <strong>Fecha de Registro:</strong>
+                                    <span th:text="${#temporals.format(cliente.fechaRegistro, 'dd/MM/yyyy')}"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formulario para actualizar información (opcional) -->
+                <div class="card shadow-sm mt-4">
+                    <div class="card-header bg-warning text-dark">
+                        <h3 class="mb-0">Actualizar Información de Contacto</h3>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/actualizar-perfil}" method="post">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="telefono" class="form-label">Teléfono:</label>
+                                        <input type="text" class="form-control" id="telefono" name="telefono" 
+                                               th:value="${usuario.telefono}" placeholder="Ingrese su teléfono">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="empresa" class="form-label">Empresa (para clientes):</label>
+                                        <input type="text" class="form-control" id="empresa" name="empresa" 
+                                               th:value="${cliente?.empresa}" placeholder="Ingrese nombre de empresa">
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Actualizar Información</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Mensaje informativo -->
+                <div class="alert alert-info mt-4">
+                    <h5><i class="fas fa-info-circle"></i> Información Importante</h5>
+                    <p class="mb-0">
+                        En la nueva estructura, la información de empresa ahora se maneja a través del perfil de cliente. 
+                        Si necesitas actualizar datos de empresa, contacta con el administrador del sistema.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:fragment="script">
+        <link rel="stylesheet" th:href="@{/css/Miempresa.css}">
+    </div>
+</body>
+</html>

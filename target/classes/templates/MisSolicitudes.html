@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{layouts/base :: layout(~{::title}, ~{::content}, ~{::script})}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Solicitudes - Sistema de Tickets</title>
+</head>
+
+<body>
+    <div th:fragment="content">
+        <div class="container-fluid py-4">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 mb-1">Mis Solicitudes</h1>
+                    <p class="text-muted mb-0">Gestiona todas tus solicitudes de soporte técnico</p>
+                </div>
+                <a th:href="@{/generar-ticket}" class="btn btn-primary">
+                    <i class="fas fa-plus-circle me-2"></i>Nueva Solicitud
+                </a>
+            </div>
+
+            <!-- Estadísticas Rápidas -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="card stat-card border-0 bg-primary text-white">
+                        <div class="card-body text-center py-3">
+                            <div class="h4 mb-1" th:text="${totalTickets ?: 0}">0</div>
+                            <small>Total</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card stat-card border-0 bg-warning text-white">
+                        <div class="card-body text-center py-3">
+                            <div class="h4 mb-1" th:text="${ticketsPendientes ?: 0}">0</div>
+                            <small>Pendientes</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card stat-card border-0 bg-info text-white">
+                        <div class="card-body text-center py-3">
+                            <div class="h4 mb-1" th:text="${ticketsProgreso ?: 0}">0</div>
+                            <small>En Progreso</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card stat-card border-0 bg-success text-white">
+                        <div class="card-body text-center py-3">
+                            <div class="h4 mb-1" th:text="${ticketsResueltos ?: 0}">0</div>
+                            <small>Resueltos</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filtros -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h6 class="mb-3 mb-md-0">Filtrar por estado:</h6>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a th:href="@{/mis-solicitudes}" class="btn btn-outline-primary"
+                                   th:classappend="${estadoFiltro == null} ? 'active' : ''">
+                                    Todos
+                                </a>
+                                <a th:href="@{/mis-solicitudes(estado='EN_ESPERA')}" class="btn btn-outline-warning"
+                                   th:classappend="${estadoFiltro == 'EN_ESPERA'} ? 'active' : ''">
+                                    En Espera
+                                </a>
+                                <a th:href="@{/mis-solicitudes(estado='EN_PROGRESO')}" class="btn btn-outline-info"
+                                   th:classappend="${estadoFiltro == 'EN_PROGRESO'} ? 'active' : ''">
+                                    En Progreso
+                                </a>
+                                <a th:href="@{/mis-solicitudes(estado='RESUELTO')}" class="btn btn-outline-success"
+                                   th:classappend="${estadoFiltro == 'RESUELTO'} ? 'active' : ''">
+                                    Resueltos
+                                </a>
+                                <a th:href="@{/mis-solicitudes(estado='CERRADO')}" class="btn btn-outline-secondary"
+                                   th:classappend="${estadoFiltro == 'CERRADO'} ? 'active' : ''">
+                                    Cerrados
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <small class="text-muted">
+                                <span th:text="${solicitudes != null ? solicitudes.size() : 0}">0</span> solicitudes encontradas
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista de Solicitudes -->
+            <div th:if="${solicitudes != null and !solicitudes.empty}">
+                <div class="row g-4">
+                    <div class="col-12 col-lg-6 col-xl-4" th:each="solicitud : ${solicitudes}">
+                        <div class="card solicitud-card h-100 shadow-sm border-0">
+                            <div class="card-header bg-transparent border-0 pb-0">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="badge" th:classappend="
+                                        ${solicitud.prioridad} == 'URGENTE' ? 'bg-danger' :
+                                        ${solicitud.prioridad} == 'ALTA' ? 'bg-warning' :
+                                        ${solicitud.prioridad} == 'MEDIA' ? 'bg-info' : 'bg-secondary'">
+                                        <i class="fas fa-exclamation-circle me-1"></i>
+                                        <span th:text="${solicitud.prioridad}">Prioridad</span>
+                                    </span>
+                                    <small class="text-muted" th:text="'#' + ${solicitud.id}">#123</small>
+                                </div>
+                                <h6 class="card-title mb-2 text-truncate" th:text="${solicitud.asunto}">Asunto de la solicitud</h6>
+                            </div>
+
+                            <div class="card-body pt-0">
+                                <!-- Información básica -->
+                                <div class="solicitud-meta mb-3">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="fas fa-building text-muted me-2"></i>
+                                        <small class="text-truncate" th:text="${solicitud.cliente.empresa}">Empresa</small>
+                                    </div>
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="fas fa-calendar text-muted me-2"></i>
+                                        <small th:text="${#temporals.format(solicitud.fechaCreacion, 'dd/MM/yyyy HH:mm')}">
+                                            Fecha
+                                        </small>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-tag text-muted me-2"></i>
+                                        <small class="text-truncate" th:text="${solicitud.tipoCaso.nombre}">Tipo de Caso</small>
+                                    </div>
+                                </div>
+
+                                <!-- Estado -->
+                                <div class="mb-3">
+                                    <span class="badge" th:classappend="
+                                        ${solicitud.estado} == T(com.proyecto.integrador1.proyecto_integrador.entities.Ticket$EstadoTicket).EN_ESPERA ? 'bg-warning' :
+                                        ${solicitud.estado} == T(com.proyecto.integrador1.proyecto_integrador.entities.Ticket$EstadoTicket).RESUELTO ? 'bg-success' :
+                                        ${solicitud.estado} == T(com.proyecto.integrador1.proyecto_integrador.entities.Ticket$EstadoTicket).CERRADO ? 'bg-secondary' :
+                                        ${solicitud.estado} == T(com.proyecto.integrador1.proyecto_integrador.entities.Ticket$EstadoTicket).EN_PROGRESO ? 'bg-info' : 'bg-primary'"
+                                        th:text="${solicitud.estado}">Estado</span>
+                                </div>
+
+                                <!-- Descripción -->
+                                <div class="descripcion-container mb-3">
+                                    <p class="small text-muted mb-0" th:text="${solicitud.descripcion}">
+                                        Descripción del problema...
+                                    </p>
+                                </div>
+
+                                <!-- Botones de acción -->
+                                <div class="solicitud-actions">
+                                    <div th:if="${solicitud.estado == 'ABIERTO' or solicitud.estado == 'EN_ESPERA'}">
+                                        <div class="btn-group w-100" role="group">
+                                            <a th:href="@{/editar-ticket/{id}(id=${solicitud.id})}" 
+                                               class="btn btn-outline-primary btn-sm">
+                                                <i class="fas fa-edit me-1"></i>Editar
+                                            </a>
+                                            <form th:action="@{/eliminar-ticket/{id}(id=${solicitud.id})}" method="post" 
+                                                  class="d-inline">
+                                                <button type="submit" class="btn btn-outline-danger btn-sm"
+                                                    onclick="return confirm('¿Estás seguro de eliminar esta solicitud?')">
+                                                    <i class="fas fa-trash me-1"></i>Eliminar
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                    
+                                    <div th:if="${solicitud.estado == 'RESUELTO' or solicitud.estado == 'CERRADO'}">
+                                        <a th:href="@{/generar-pdf/{id}(id=${solicitud.id})}" 
+                                           class="btn btn-success btn-sm w-100">
+                                            <i class="fas fa-file-pdf me-1"></i>Descargar PDF
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sin Solicitudes -->
+            <div th:if="${solicitudes == null or solicitudes.empty}" class="text-center py-5">
+                <div class="empty-state">
+                    <i class="fas fa-inbox text-muted fa-4x mb-3"></i>
+                    <h4 class="text-muted">No hay solicitudes</h4>
+                    <p class="text-muted mb-4">No se encontraron solicitudes con los filtros aplicados.</p>
+                    <a th:href="@{/generar-ticket}" class="btn btn-primary">
+                        <i class="fas fa-plus-circle me-2"></i>Crear Primera Solicitud
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:fragment="script">
+        <style>
+            .solicitud-card {
+                transition: transform 0.2s ease, box-shadow 0.2s ease;
+                border: 1px solid #e9ecef;
+            }
+            
+            .solicitud-card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0,0,0,0.1) !important;
+            }
+            
+            .stat-card {
+                transition: transform 0.2s ease;
+            }
+            
+            .stat-card:hover {
+                transform: translateY(-2px);
+            }
+            
+            .descripcion-container {
+                max-height: 4.5em;
+                overflow: hidden;
+                position: relative;
+            }
+            
+            .descripcion-container::after {
+                content: '';
+                position: absolute;
+                bottom: 0;
+                right: 0;
+                width: 100%;
+                height: 1.5em;
+                background: linear-gradient(transparent, white);
+            }
+            
+            .empty-state {
+                max-width: 400px;
+                margin: 0 auto;
+            }
+            
+            .btn-group .btn {
+                flex: 1;
+            }
+        </style>
+        
+        <script>
+            // Script para mejorar la experiencia de usuario
+            document.addEventListener('DOMContentLoaded', function() {
+                // Agregar tooltips a los badges de prioridad
+                const badges = document.querySelectorAll('.badge');
+                badges.forEach(badge => {
+                    if (badge.classList.contains('bg-danger')) {
+                        badge.title = 'Prioridad URGENTE - Atención inmediata requerida';
+                    } else if (badge.classList.contains('bg-warning')) {
+                        badge.title = 'Prioridad ALTA - Atención prioritaria';
+                    } else if (badge.classList.contains('bg-info')) {
+                        badge.title = 'Prioridad MEDIA - Atención normal';
+                    }
+                });
+            });
+        </script>
+    </div>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es" th:replace="~{layouts/base :: layout(~{::title}, ~{::content}, ~{::script})}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Ticket - Sistema de Tickets</title>
+</head>
+
+<body>
+    <div th:fragment="content">
+        <div class="container py-4">
+            <div class="row justify-content-center">
+                <div class="col-12 col-lg-8 col-xl-6">
+                    <!-- Header -->
+                    <div class="d-flex align-items-center mb-4">
+                        <a th:href="@{/mis-tickets}" class="btn btn-outline-secondary btn-sm me-3">
+                            <i class="fas fa-arrow-left"></i>
+                        </a>
+                        <div>
+                            <h1 class="h3 mb-1">Editar Ticket</h1>
+                            <p class="text-muted mb-0">Actualiza la información del ticket</p>
+                        </div>
+                    </div>
+
+                    <!-- Card Principal -->
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-primary text-white py-3">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-edit me-2"></i>EDITAR TICKET
+                            </h5>
+                        </div>
+                        
+                        <div class="card-body p-4">
+                            <!-- Información del Cliente -->
+                            <div class="alert alert-info mb-4">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-user-circle me-3 fs-4"></i>
+                                    <div>
+                                        <strong th:text="${ticket.cliente.nombre}">Cliente</strong> - 
+                                        <span th:text="${ticket.cliente.empresa}">Empresa</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <form id="editarTicketForm" th:action="@{/editar-ticket/{id}(id=${ticket.id})}" method="post" 
+                                  onsubmit="return validarFormulario()">
+                                
+                                <!-- Información de Solo Lectura -->
+                                <div class="row mb-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">ID del Ticket</label>
+                                        <div class="form-control bg-light" th:text="${ticket.id}"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Fecha de Creación</label>
+                                        <div class="form-control bg-light" 
+                                             th:text="${#temporals.format(ticket.fechaCreacion, 'dd/MM/yyyy HH:mm')}">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Asunto</label>
+                                        <div class="form-control bg-light" th:text="${ticket.asunto}"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Estado</label>
+                                        <div class="form-control bg-light" th:text="${ticket.estado}"></div>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Prioridad</label>
+                                        <div class="form-control bg-light" th:text="${ticket.prioridad}"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <!-- Tipo de Caso (Editable) -->
+                                        <div class="mb-3">
+                                            <label for="tipoCaso" class="form-label fw-bold">
+                                                <i class="fas fa-tag me-1"></i>Tipo de Caso
+                                            </label>
+                                            <select name="tipoCasoId" class="form-select" id="tipoCaso" required>
+                                                <option value="">Seleccione un tipo de caso</option>
+                                                <option th:each="tipoCaso : ${tiposCaso}" 
+                                                        th:value="${tipoCaso.id}" 
+                                                        th:selected="${ticket.tipoCaso.id == tipoCaso.id}"
+                                                        th:text="${tipoCaso.nombre}"></option>
+                                            </select>
+                                            <div id="tipoCasoError" class="invalid-feedback">
+                                                Por favor seleccione un tipo de caso
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Descripción (Editable) -->
+                                <div class="mb-4">
+                                    <label for="descripcion" class="form-label fw-bold">
+                                        <i class="fas fa-align-left me-1"></i>Descripción del Problema
+                                    </label>
+                                    <textarea class="form-control" id="descripcion" name="descripcion" 
+                                              rows="6" required minlength="20" maxlength="1000"
+                                              placeholder="Describa detalladamente el problema..."
+                                              th:text="${ticket.descripcion}"></textarea>
+                                    <div class="form-text">
+                                        <span id="descripcionCount">0</span>/1000 caracteres (mínimo 20)
+                                    </div>
+                                    <div id="descripcionError" class="invalid-feedback">
+                                        La descripción debe tener entre 20 y 1000 caracteres
+                                    </div>
+                                </div>
+
+                                <!-- Botones de Acción -->
+                                <div class="d-flex gap-2 justify-content-end pt-3 border-top">
+                                    <a th:href="@{/mis-tickets}" class="btn btn-outline-secondary">
+                                        <i class="fas fa-times me-1"></i>Cancelar
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-1"></i>Guardar Cambios
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:fragment="script">
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const descripcion = document.getElementById('descripcion');
+                const descripcionCount = document.getElementById('descripcionCount');
+                const tipoCaso = document.getElementById('tipoCaso');
+
+                // Contador de caracteres
+                descripcion.addEventListener('input', function() {
+                    descripcionCount.textContent = this.value.length;
+                    validarDescripcion();
+                });
+
+                // Inicializar contador
+                descripcionCount.textContent = descripcion.value.length;
+
+                // Validación en tiempo real
+                tipoCaso.addEventListener('change', validarTipoCaso);
+                descripcion.addEventListener('input', validarDescripcion);
+
+                // Validar campos al cargar
+                validarTipoCaso();
+                validarDescripcion();
+            });
+
+            function validarTipoCaso() {
+                const tipoCaso = document.getElementById('tipoCaso');
+                const isValid = tipoCaso.value !== "";
+
+                if (isValid) {
+                    tipoCaso.classList.remove('is-invalid');
+                    tipoCaso.classList.add('is-valid');
+                } else {
+                    tipoCaso.classList.remove('is-valid');
+                    tipoCaso.classList.add('is-invalid');
+                }
+                return isValid;
+            }
+
+            function validarDescripcion() {
+                const descripcion = document.getElementById('descripcion');
+                const length = descripcion.value.length;
+                const isValid = length >= 20 && length <= 1000;
+
+                if (isValid) {
+                    descripcion.classList.remove('is-invalid');
+                    descripcion.classList.add('is-valid');
+                } else {
+                    descripcion.classList.remove('is-valid');
+                    descripcion.classList.add('is-invalid');
+                }
+                return isValid;
+            }
+
+            function validarFormulario() {
+                const tipoCasoValido = validarTipoCaso();
+                const descripcionValida = validarDescripcion();
+
+                if (!tipoCasoValido) {
+                    document.getElementById('tipoCaso').focus();
+                } else if (!descripcionValida) {
+                    document.getElementById('descripcion').focus();
+                }
+
+                return tipoCasoValido && descripcionValida;
+            }
+        </script>
+
+        <style>
+            .form-control.is-valid, .form-select.is-valid {
+                border-color: #198754;
+                background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23198754' d='M2.3 6.73.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e");
+            }
+            
+            .card {
+                border: none;
+                border-radius: 12px;
+            }
+            
+            .card-header {
+                border-radius: 12px 12px 0 0 !important;
+            }
+        </style>
+    </div>
+</body>
+</html>

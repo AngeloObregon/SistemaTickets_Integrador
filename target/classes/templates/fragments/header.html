@@ -1,0 +1,385 @@
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark custom-navbar">
+    <style>
+        /* Navbar Hunt Tech - Diseño Moderno y Profesional */
+        .custom-navbar {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 50%, #2c3e50 100%) !important;
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.15);
+            border-bottom: 3px solid #3498db;
+            backdrop-filter: blur(10px);
+            padding: 0.8rem 0;
+            transition: all 0.3s ease;
+        }
+
+        .custom-navbar.scrolled {
+            background: linear-gradient(135deg, rgba(44, 62, 80, 0.95) 0%, rgba(52, 73, 94, 0.95) 100%) !important;
+            backdrop-filter: blur(20px);
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            padding: 0;
+            margin-right: 2rem;
+        }
+
+        .navbar-brand img {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.3));
+            border-radius: 12px;
+            padding: 5px;
+            background: linear-gradient(135deg, rgba(52, 152, 219, 0.1), rgba(41, 128, 185, 0.05));
+            height: 70px;
+            width: auto;
+        }
+
+        .navbar-brand img:hover {
+            transform: scale(1.08) rotate(2deg);
+            filter: drop-shadow(0 6px 20px rgba(52, 152, 219, 0.4));
+        }
+
+        .navbar-nav {
+            gap: 0.5rem;
+        }
+
+        .nav-link {
+            color: #ecf0f1 !important;
+            font-weight: 600;
+            padding: 0.8rem 1.5rem !important;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            font-size: 0.95rem;
+            letter-spacing: 0.3px;
+            border: 2px solid transparent;
+        }
+
+        .nav-link::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(52, 152, 219, 0.2), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .nav-link:hover::before {
+            left: 100%;
+        }
+
+        .nav-link:hover {
+            color: #3498db !important;
+            background: rgba(52, 152, 219, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.25);
+            border: 2px solid rgba(52, 152, 219, 0.3);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(135deg, rgba(52, 152, 219, 0.2), rgba(41, 128, 185, 0.15));
+            color: #3498db !important;
+            border-left: 4px solid #3498db;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .nav-link i {
+            margin-right: 0.5rem;
+            font-size: 1.1em;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-link:hover i {
+            transform: scale(1.2);
+        }
+
+        /* Botón de Cerrar Sesión Mejorado */
+        .logout-btn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white !important;
+            border: 2px solid #e74c3c;
+            border-radius: 12px;
+            font-weight: 600;
+            padding: 0.7rem 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .logout-btn::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .logout-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .logout-btn:hover {
+            background: linear-gradient(135deg, #c0392b, #e74c3c);
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.4);
+            border-color: #c0392b;
+            color: white !important;
+        }
+
+        /* Navbar Toggler Mejorado */
+        .navbar-toggler {
+            border: 2px solid #3498db;
+            border-radius: 10px;
+            padding: 0.6rem;
+            background: rgba(52, 152, 219, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .navbar-toggler:hover {
+            background: rgba(52, 152, 219, 0.2);
+            transform: scale(1.1);
+        }
+
+        .navbar-toggler:focus {
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.3);
+            outline: none;
+        }
+
+        .navbar-toggler-icon {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%233498db' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+            transition: transform 0.3s ease;
+        }
+
+        .navbar-toggler:hover .navbar-toggler-icon {
+            transform: scale(1.1);
+        }
+
+        /* Animaciones */
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .custom-navbar {
+            animation: slideInDown 0.8s ease-out;
+        }
+
+        .nav-item {
+            animation: fadeInUp 0.6s ease-out;
+            animation-fill-mode: both;
+        }
+
+        .nav-item:nth-child(1) { animation-delay: 0.1s; }
+        .nav-item:nth-child(2) { animation-delay: 0.2s; }
+        .nav-item:nth-child(3) { animation-delay: 0.3s; }
+        .nav-item:nth-child(4) { animation-delay: 0.4s; }
+        .nav-item:nth-child(5) { animation-delay: 0.5s; }
+        .nav-item:nth-child(6) { animation-delay: 0.6s; }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Badge para items activos */
+        .nav-link.active::after {
+            content: "";
+            position: absolute;
+            bottom: -3px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 6px;
+            background: #3498db;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #3498db;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .navbar-brand img {
+                height: 50px !important;
+            }
+
+            .nav-link {
+                padding: 0.7rem 1rem !important;
+                margin: 0.2rem 0;
+                font-size: 0.9rem;
+            }
+
+            .logout-btn {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.9rem;
+                margin-top: 0.5rem;
+            }
+
+            .navbar-nav {
+                gap: 0.3rem;
+                padding: 1rem 0;
+            }
+
+            .custom-navbar {
+                padding: 0.5rem 0;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .navbar-brand {
+                margin-right: 1rem;
+            }
+
+            .navbar-brand img {
+                height: 45px !important;
+            }
+
+            .nav-link {
+                padding: 0.6rem 0.8rem !important;
+                font-size: 0.85rem;
+            }
+        }
+
+        /* Efecto de partículas en hover */
+        .nav-link {
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav-link::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(52, 152, 219, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+        }
+
+        .nav-link:hover::after {
+            opacity: 1;
+        }
+    </style>
+    
+    <div class="container-fluid">
+        <!-- Logo -->
+        <a class="navbar-brand" th:href="@{/}">
+            <img th:src="@{/img/logo.jpg}" alt="HuntTech Logo" height="70">
+        </a>
+        
+        <!-- Botón Mobile -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarScroll"
+            aria-controls="navbarScroll" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <!-- Menú -->
+        <div class="collapse navbar-collapse" id="navbarScroll">
+            <ul class="navbar-nav me-auto my-2 my-lg-0 navbar-nav-scroll">
+                <!-- Cliente -->
+                <li class="nav-item" th:if="${usuario.rol.nombre == 'ROLE_CLIENTE'}">
+                    <a class="nav-link" th:href="@{/generar-ticket}">
+                        <i class="fas fa-plus-circle"></i>Generar Solicitud
+                    </a>
+                </li>
+                <li class="nav-item" th:if="${usuario.rol.nombre == 'ROLE_CLIENTE'}">
+                    <a class="nav-link" th:href="@{/mis-solicitudes}">
+                        <i class="fas fa-list"></i>Mis Solicitudes
+                    </a>
+                </li>
+                
+                <!-- Técnico -->
+                <li class="nav-item" th:if="${usuario.rol.nombre == 'ROLE_TECNICO'}">
+                    <a class="nav-link" th:href="@{/tickets-administrador}">
+                        <i class="fas fa-tickets"></i>Tickets Generados
+                    </a>
+                </li>
+                <li class="nav-item" th:if="${usuario.rol.nombre == 'ROLE_TECNICO' or usuario.rol.nombre == 'ROLE_ADMINISTRADOR'}">
+                    <a class="nav-link" th:href="@{/mostrar-historial-informes}">
+                        <i class="fas fa-history"></i>Historial Informes
+                    </a>
+                </li>
+                <li class="nav-item" th:if="${usuario.rol.nombre == 'ROLE_TECNICO'}">
+                    <a class="nav-link" th:href="@{/mi-empresa}">
+                        <i class="fas fa-building"></i>Mi Empresa
+                    </a>
+                </li>
+                
+                <!-- Administrador -->
+                <li class="nav-item" th:if="${usuario.rol.nombre == 'ROLE_ADMINISTRADOR'}">
+                    <a class="nav-link" th:href="@{/mostrar-lista-asignar-tickets}">
+                        <i class="fas fa-user-cog"></i>Asignar Ticket
+                    </a>
+                </li>
+                <li class="nav-item" th:if="${usuario.rol.nombre == 'ROLE_ADMINISTRADOR'}">
+                    <a class="nav-link" th:href="@{/mantenimiento-tecnicos}">
+                        <i class="fas fa-users-cog"></i>Mantenimiento Técnicos
+                    </a>
+                </li>
+                <li class="nav-item" th:if="${usuario.rol.nombre == 'ROLE_ADMINISTRADOR'}">
+                    <a class="nav-link" th:href="@{/gestion-tipo-incidencias}">
+                        <i class="fas fa-cogs"></i>Gestión Tipos Incidencia
+                    </a>
+                </li>
+            </ul>
+            
+            <!-- Botón Cerrar Sesión -->
+            <form th:action="@{/logout}" method="post" class="d-flex">
+                <button type="submit" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>Cerrar Sesión
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<script>
+    // Efecto de scroll para la navbar
+    document.addEventListener('DOMContentLoaded', function() {
+        const navbar = document.querySelector('.custom-navbar');
+        
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Activar elemento actual en el menú
+        const currentPath = window.location.pathname;
+        const navLinks = document.querySelectorAll('.nav-link');
+        
+        navLinks.forEach(link => {
+            if (link.getAttribute('href') === currentPath) {
+                link.classList.add('active');
+            }
+        });
+    });
+</script>

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - Sistema de Tickets</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .register-container {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .register-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        .register-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .register-logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1rem;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+        
+        .register-body {
+            padding: 2rem;
+        }
+        
+        .form-control {
+            border-radius: 10px;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .form-control.is-valid {
+            border-color: #198754;
+        }
+        
+        .form-control.is-invalid {
+            border-color: #dc3545;
+        }
+        
+        .btn-register {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .password-strength {
+            height: 4px;
+            border-radius: 2px;
+            margin-top: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .strength-weak { background-color: #dc3545; width: 25%; }
+        .strength-fair { background-color: #fd7e14; width: 50%; }
+        .strength-good { background-color: #ffc107; width: 75%; }
+        .strength-strong { background-color: #198754; width: 100%; }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="register-card">
+            <div class="register-header">
+                <div class="register-logo">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h2 class="mb-1">Crear Cuenta</h2>
+                <p class="mb-0 opacity-75">Sistema de Gestión de Tickets</p>
+            </div>
+            
+            <div class="register-body">
+                <!-- Alertas -->
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <strong>Error!</strong> <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <form id="registroForm" th:action="@{/register}" th:object="${usuario}" method="post"
+                    onsubmit="return validarFormulario()">
+                    
+                    <!-- Nombre Completo -->
+                    <div class="mb-3">
+                        <label for="nombreCompleto" class="form-label fw-semibold">
+                            <i class="fas fa-user me-2 text-primary"></i>Nombre Completo
+                        </label>
+                        <input type="text" id="nombreCompleto" th:field="*{nombreCompleto}" 
+                               class="form-control" placeholder="Ingrese nombre completo" 
+                               required autocomplete="off" pattern="[A-Za-zÁÉÍÓÚáéíóúñÑ ]+">
+                        <div id="nombreCompletoError" class="invalid-feedback">
+                            El nombre completo solo puede contener letras y espacios
+                        </div>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-semibold">
+                            <i class="fas fa-envelope me-2 text-primary"></i>Correo Electrónico
+                        </label>
+                        <input type="email" id="email" th:field="*{email}" 
+                               class="form-control" placeholder="Ingrese su correo" 
+                               required autocomplete="off">
+                        <div id="emailError" class="invalid-feedback">
+                            Ingrese un correo electrónico válido
+                        </div>
+                    </div>
+
+                    <!-- Contraseña -->
+                    <div class="mb-3">
+                        <label for="password" class="form-label fw-semibold">
+                            <i class="fas fa-lock me-2 text-primary"></i>Contraseña
+                        </label>
+                        <input type="password" id="password" th:field="*{password}" 
+                               class="form-control" placeholder="Ingrese contraseña" 
+                               required autocomplete="off" minlength="8">
+                        <div class="password-strength" id="passwordStrength"></div>
+                        <div id="passwordError" class="invalid-feedback">
+                            La contraseña debe tener al menos 8 caracteres
+                        </div>
+                    </div>
+
+                    <!-- Teléfono -->
+                    <div class="mb-3">
+                        <label for="telefono" class="form-label fw-semibold">
+                            <i class="fas fa-phone me-2 text-primary"></i>Teléfono (Opcional)
+                        </label>
+                        <input type="text" id="telefono" th:field="*{telefono}" 
+                               class="form-control" placeholder="Ingrese su teléfono" 
+                               autocomplete="off" pattern="[0-9]{9}">
+                        <div id="telefonoError" class="invalid-feedback">
+                            El teléfono debe tener 9 dígitos
+                        </div>
+                    </div>
+
+                    <!-- Empresa -->
+                    <div class="mb-4">
+                        <label for="empresa" class="form-label fw-semibold">
+                            <i class="fas fa-building me-2 text-primary"></i>Empresa
+                        </label>
+                        <input type="text" id="empresa" name="empresa" 
+                               class="form-control" placeholder="Ingrese nombre de la empresa" 
+                               required autocomplete="off">
+                        <div id="empresaError" class="invalid-feedback">
+                            Por favor ingrese el nombre de la empresa
+                        </div>
+                    </div>
+
+                    <!-- Términos y Condiciones -->
+                    <div class="mb-4 form-check">
+                        <input type="checkbox" class="form-check-input" id="terminos" required>
+                        <label class="form-check-label small" for="terminos">
+                            Acepto los <a href="#" class="text-decoration-none">términos y condiciones</a> 
+                            y la <a href="#" class="text-decoration-none">política de privacidad</a>
+                        </label>
+                    </div>
+
+                    <!-- Botón de Registro -->
+                    <button type="submit" class="btn btn-register text-white w-100 mb-4">
+                        <i class="fas fa-user-plus me-2"></i>Registrarse
+                    </button>
+
+                    <!-- Enlaces -->
+                    <div class="text-center">
+                        <p class="mb-0">
+                            ¿Ya tienes cuenta? 
+                            <a th:href="@{/login}" class="text-decoration-none fw-semibold">
+                                Inicia sesión aquí
+                            </a>
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Configurar event listeners para validación en tiempo real
+            document.getElementById('nombreCompleto').addEventListener('input', validarNombreCompleto);
+            document.getElementById('password').addEventListener('input', validarPassword);
+            document.getElementById('email').addEventListener('input', validarEmail);
+            document.getElementById('telefono').addEventListener('input', validarTelefono);
+            document.getElementById('empresa').addEventListener('input', validarEmpresa);
+        });
+
+        function validarNombreCompleto() {
+            const nombreCompleto = document.getElementById('nombreCompleto');
+            const regex = /^[A-Za-zÁÉÍÓÚáéíóúñÑ ]+$/;
+            const isValid = regex.test(nombreCompleto.value) && nombreCompleto.value.trim().length >= 2;
+
+            nombreCompleto.classList.toggle('is-valid', isValid);
+            nombreCompleto.classList.toggle('is-invalid', !isValid && nombreCompleto.value.length > 0);
+            return isValid;
+        }
+
+        function validarPassword() {
+            const password = document.getElementById('password');
+            const strengthBar = document.getElementById('passwordStrength');
+            const isValid = password.value.length >= 8;
+
+            // Calcular fortaleza de contraseña
+            let strength = 'weak';
+            if (password.value.length >= 12) strength = 'strong';
+            else if (password.value.length >= 10) strength = 'good';
+            else if (password.value.length >= 8) strength = 'fair';
+
+            strengthBar.className = 'password-strength strength-' + strength;
+
+            password.classList.toggle('is-valid', isValid);
+            password.classList.toggle('is-invalid', !isValid && password.value.length > 0);
+            return isValid;
+        }
+
+        function validarEmail() {
+            const email = document.getElementById('email');
+            const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            const isValid = regex.test(email.value);
+
+            email.classList.toggle('is-valid', isValid);
+            email.classList.toggle('is-invalid', !isValid && email.value.length > 0);
+            return isValid;
+        }
+
+        function validarTelefono() {
+            const telefono = document.getElementById('telefono');
+            // Teléfono es opcional, solo validar si tiene valor
+            const isValid = !telefono.value || /^[0-9]{9}$/.test(telefono.value);
+
+            telefono.classList.toggle('is-valid', isValid && telefono.value.length > 0);
+            telefono.classList.toggle('is-invalid', !isValid && telefono.value.length > 0);
+            return isValid;
+        }
+
+        function validarEmpresa() {
+            const empresa = document.getElementById('empresa');
+            const isValid = empresa.value.trim().length >= 2;
+
+            empresa.classList.toggle('is-valid', isValid);
+            empresa.classList.toggle('is-invalid', !isValid && empresa.value.length > 0);
+            return isValid;
+        }
+
+        function validarFormulario() {
+            const valido = 
+                validarNombreCompleto() &&
+                validarPassword() &&
+                validarEmail() &&
+                validarTelefono() &&
+                validarEmpresa() &&
+                document.getElementById('terminos').checked;
+
+            if (!valido) {
+                // Mostrar todos los errores
+                const campos = ['nombreCompleto', 'password', 'email', 'telefono', 'empresa'];
+                campos.forEach(campo => {
+                    const input = document.getElementById(campo);
+                    if (input.classList.contains('is-invalid')) {
+                        input.classList.add('is-invalid');
+                    }
+                });
+
+                // Enfocar el primer campo con error
+                const primerError = document.querySelector('.is-invalid');
+                if (primerError) {
+                    primerError.focus();
+                }
+
+                if (!document.getElementById('terminos').checked) {
+                    alert('Debe aceptar los términos y condiciones');
+                }
+            }
+            return valido;
+        }
+    </script>
+</body>
+</html>

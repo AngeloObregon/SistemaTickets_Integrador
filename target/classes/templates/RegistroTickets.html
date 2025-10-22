@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{layouts/base :: layout(~{::title}, ~{::content}, ~{::script})}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuevo Ticket - Sistema de Tickets</title>
+</head>
+
+<body>
+    <div th:fragment="content">
+        <div class="container py-4">
+            <div class="row justify-content-center">
+                <div class="col-12 col-lg-8 col-xl-6">
+                    <!-- Header -->
+                    <div class="d-flex align-items-center mb-4">
+                        <a th:href="@{/}" class="btn btn-outline-secondary btn-sm me-3">
+                            <i class="fas fa-arrow-left"></i>
+                        </a>
+                        <div>
+                            <h1 class="h3 mb-1">Crear Nuevo Ticket</h1>
+                            <p class="text-muted mb-0">Solicita soporte técnico para tu empresa</p>
+                        </div>
+                    </div>
+
+                    <!-- Card Principal -->
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-primary text-white py-3">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-plus-circle me-2"></i>NUEVO TICKET DE SOPORTE
+                            </h5>
+                        </div>
+                        
+                        <div class="card-body p-4">
+                            <!-- Información del Usuario -->
+                            <div class="alert alert-info mb-4">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-user-circle me-3 fs-4"></i>
+                                    <div>
+                                        <strong th:text="${usuario.nombreCompleto}">Usuario</strong>
+                                        <small class="d-block text-muted" th:text="${usuario.email}">Email</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <form id="ticketForm" th:action="@{/generar-ticket}" method="post" 
+                                  onsubmit="return validarFormulario()">
+                                
+                                <!-- Tipo de Caso -->
+                                <div class="mb-4">
+                                    <label for="tipoCaso" class="form-label fw-bold">
+                                        <i class="fas fa-tag me-1 text-primary"></i>Tipo de Caso
+                                    </label>
+                                    <select name="tipoCasoId" class="form-select" id="tipoCaso" required>
+                                        <option value="" disabled selected>Seleccione un tipo de caso</option>
+                                        <option th:each="tipoCaso : ${tiposCaso}" 
+                                                th:value="${tipoCaso.id}" 
+                                                th:text="${tipoCaso.nombre}"></option>
+                                    </select>
+                                    <div id="tipoCasoError" class="invalid-feedback">
+                                        Por favor seleccione un tipo de caso
+                                    </div>
+                                </div>
+
+                                <!-- Información Automática -->
+                                <div class="row mb-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Prioridad Asignada</label>
+                                        <div class="form-control bg-light">
+                                            <span id="prioridadAsignada" class="text-muted">
+                                                Se determinará automáticamente
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Estado</label>
+                                        <div class="form-control bg-light text-success">
+                                            <i class="fas fa-circle me-1"></i>Abierto
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Descripción -->
+                                <div class="mb-4">
+                                    <label for="descripcion" class="form-label fw-bold">
+                                        <i class="fas fa-align-left me-1 text-primary"></i>Descripción del Problema
+                                    </label>
+                                    <textarea class="form-control" id="descripcion" name="descripcion" 
+                                              rows="6" required minlength="20" maxlength="1000"
+                                              placeholder="Describa detalladamente el problema que está experimentando..."></textarea>
+                                    <div class="form-text">
+                                        <span id="descripcionCount">0</span>/1000 caracteres (mínimo 20)
+                                    </div>
+                                    <div id="descripcionError" class="invalid-feedback">
+                                        La descripción debe tener entre 20 y 1000 caracteres
+                                    </div>
+                                </div>
+
+                                <!-- Información Adicional -->
+                                <div class="alert alert-warning">
+                                    <div class="d-flex">
+                                        <i class="fas fa-info-circle me-2 mt-1"></i>
+                                        <div>
+                                            <small>
+                                                <strong>Importante:</strong> Nuestro equipo revisará tu solicitud y te 
+                                                asignará un técnico especializado según la prioridad y tipo de caso.
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Botones de Acción -->
+                                <div class="d-flex gap-2 justify-content-end pt-3 border-top">
+                                    <a th:href="@{/}" class="btn btn-outline-secondary">
+                                        <i class="fas fa-times me-1"></i>Cancelar
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-paper-plane me-1"></i>Generar Ticket
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:fragment="script">
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const descripcion = document.getElementById('descripcion');
+                const descripcionCount = document.getElementById('descripcionCount');
+                const tipoCaso = document.getElementById('tipoCaso');
+                const prioridadSpan = document.getElementById('prioridadAsignada');
+
+                // Contador de caracteres
+                descripcion.addEventListener('input', function() {
+                    descripcionCount.textContent = this.value.length;
+                    validarDescripcion();
+                });
+
+                // Lógica de prioridad automática
+                tipoCaso.addEventListener('change', function() {
+                    const tipoCasoId = this.value;
+                    validarTipoCaso();
+                    
+                    // Lógica simplificada para mostrar prioridad
+                    const prioridades = {
+                        '2': '<span class="text-danger"><i class="fas fa-exclamation-triangle me-1"></i>URGENTE</span>',
+                        '4': '<span class="text-warning"><i class="fas fa-exclamation-circle me-1"></i>ALTA</span>', 
+                        '7': '<span class="text-warning"><i class="fas fa-exclamation-circle me-1"></i>ALTA</span>',
+                        'default': '<span class="text-info"><i class="fas fa-info-circle me-1"></i>MEDIA</span>'
+                    };
+
+                    prioridadSpan.innerHTML = prioridades[tipoCasoId] || prioridades['default'];
+                });
+
+                // Validación en tiempo real
+                tipoCaso.addEventListener('change', validarTipoCaso);
+                descripcion.addEventListener('input', validarDescripcion);
+            });
+
+            function validarTipoCaso() {
+                const tipoCaso = document.getElementById('tipoCaso');
+                const isValid = tipoCaso.value !== "";
+
+                if (isValid) {
+                    tipoCaso.classList.remove('is-invalid');
+                    tipoCaso.classList.add('is-valid');
+                } else {
+                    tipoCaso.classList.remove('is-valid');
+                    tipoCaso.classList.add('is-invalid');
+                }
+                return isValid;
+            }
+
+            function validarDescripcion() {
+                const descripcion = document.getElementById('descripcion');
+                const length = descripcion.value.length;
+                const isValid = length >= 20 && length <= 1000;
+
+                if (isValid) {
+                    descripcion.classList.remove('is-invalid');
+                    descripcion.classList.add('is-valid');
+                } else {
+                    descripcion.classList.remove('is-valid');
+                    descripcion.classList.add('is-invalid');
+                }
+                return isValid;
+            }
+
+            function validarFormulario() {
+                const tipoCasoValido = validarTipoCaso();
+                const descripcionValida = validarDescripcion();
+
+                if (!tipoCasoValido) {
+                    document.getElementById('tipoCaso').focus();
+                } else if (!descripcionValida) {
+                    document.getElementById('descripcion').focus();
+                }
+
+                return tipoCasoValido && descripcionValida;
+            }
+        </script>
+
+        <style>
+            .form-control.is-valid, .form-select.is-valid {
+                border-color: #198754;
+            }
+            
+            .card {
+                border: none;
+                border-radius: 12px;
+            }
+            
+            .card-header {
+                border-radius: 12px 12px 0 0 !important;
+            }
+            
+            .line-clamp-3 {
+                display: -webkit-box;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+        </style>
+    </div>
+</body>
+</html>
