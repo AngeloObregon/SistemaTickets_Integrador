@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/base :: layout(~{::title}, ~{::content}, ~{::script})}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Control - Administrador</title>
+</head>
+<body>
+    <th:block th:fragment="content">
+        <!-- Header Principal -->
+        <div class="admin-header bg-gradient-primary text-white py-4">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <div class="d-flex align-items-center">
+                            <div class="admin-avatar me-4">
+                                <div class="avatar-circle bg-white text-primary">
+                                    <i class="fas fa-crown fa-2x"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <h1 class="h2 mb-1 fw-bold">Panel de Control</h1>
+                                <p class="mb-0 opacity-75">Sistema de Gestión de Tickets HuntTech</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <div class="admin-badge">
+                            <span class="badge bg-light text-primary fs-6 p-2">
+                                <i class="fas fa-shield-alt me-2"></i>
+                                <span th:text="${usuario.rol.nombreRol}">Administrador</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estadísticas Principales -->
+        <section class="stats-section py-4">
+            <div class="container">
+                <div class="row g-4">
+                    <!-- Total Tickets -->
+                    <div class="col-6 col-md-3">
+                        <div class="stat-card stat-primary">
+                            <div class="stat-icon">
+                                <i class="fas fa-ticket-alt"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number" th:text="${totalTickets ?: '0'}">0</div>
+                                <div class="stat-label">Total Tickets</div>
+                                <div class="stat-trend text-success">
+                                    <i class="fas fa-arrow-up"></i> 12% vs mes anterior
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Tickets Pendientes -->
+                    <div class="col-6 col-md-3">
+                        <div class="stat-card stat-warning">
+                            <div class="stat-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number" th:text="${ticketsPendientes ?: '0'}">0</div>
+                                <div class="stat-label">Pendientes</div>
+                                <div class="stat-trend text-danger">
+                                    <i class="fas fa-arrow-up"></i> 5% urgente
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Tickets Resueltos -->
+                    <div class="col-6 col-md-3">
+                        <div class="stat-card stat-success">
+                            <div class="stat-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number" th:text="${ticketsResueltos ?: '0'}">0</div>
+                                <div class="stat-label">Resueltos</div>
+                                <div class="stat-trend text-success">
+                                    <i class="fas fa-arrow-up"></i> 8% eficiencia
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Satisfacción -->
+                    <div class="col-6 col-md-3">
+                        <div class="stat-card stat-info">
+                            <div class="stat-icon">
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number" th:text="${satisfaccion ?: '98%'}">98%</div>
+                                <div class="stat-label">Satisfacción</div>
+                                <div class="stat-trend text-success">
+                                    <i class="fas fa-arrow-up"></i> 2% mejora
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contenido Principal -->
+        <div class="container-fluid py-4">
+            <div class="row g-4">
+                <!-- Columna Izquierda - Acciones Rápidas -->
+                <div class="col-12 col-lg-8">
+                    <!-- Tarjetas de Acción Rápida -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-12">
+                            <h3 class="section-title mb-4">
+                                <i class="fas fa-rocket me-2 text-primary"></i>Acciones Rápidas
+                            </h3>
+                        </div>
+                        
+                        <div class="col-6 col-md-3">
+                            <a th:href="@{/mantenimiento-tecnicos}" class="action-card">
+                                <div class="action-icon bg-primary">
+                                    <i class="fas fa-users-cog"></i>
+                                </div>
+                                <div class="action-content">
+                                    <h6>Gestión Técnicos</h6>
+                                    <small>Administrar personal</small>
+                                </div>
+                            </a>
+                        </div>
+                        
+                        <div class="col-6 col-md-3">
+                            <a th:href="@{/mostrar-lista-asignar-tickets}" class="action-card">
+                                <div class="action-icon bg-success">
+                                    <i class="fas fa-tasks"></i>
+                                </div>
+                                <div class="action-content">
+                                    <h6>Asignar Tickets</h6>
+                                    <small>Distribuir trabajo</small>
+                                </div>
+                            </a>
+                        </div>
+                        
+                        <div class="col-6 col-md-3">
+                            <a th:href="@{/gestion-tipo-incidencias}" class="action-card">
+                                <div class="action-icon bg-warning">
+                                    <i class="fas fa-cogs"></i>
+                                </div>
+                                <div class="action-content">
+                                    <h6>Tipos Incidencia</h6>
+                                    <small>Configurar categorías</small>
+                                </div>
+                            </a>
+                        </div>
+                        
+                        <div class="col-6 col-md-3">
+                            <a th:href="@{/mostrar-historial-informes}" class="action-card">
+                                <div class="action-icon bg-info">
+                                    <i class="fas fa-chart-bar"></i>
+                                </div>
+                                <div class="action-content">
+                                    <h6>Reportes</h6>
+                                    <small>Ver estadísticas</small>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Tickets Recientes -->
+                    <div class="card admin-card">
+                        <div class="card-header bg-transparent border-0 pb-0">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h4 class="card-title mb-0">
+                                    <i class="fas fa-history me-2 text-primary"></i>Tickets Recientes
+                                </h4>
+                                <a th:href="@{/tickets-administrador}" class="btn btn-sm btn-outline-primary">
+                                    Ver Todos <i class="fas fa-arrow-right ms-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Cliente</th>
+                                            <th>Asunto</th>
+                                            <th>Estado</th>
+                                            <th>Prioridad</th>
+                                            <th>Fecha</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="ticket : ${ticketsRecientes}">
+                                            <td class="fw-bold" th:text="'#' + ${ticket.id}">#001</td>
+                                            <td th:text="${ticket.cliente.empresa}">Empresa</td>
+                                            <td class="text-truncate" style="max-width: 200px;" th:text="${ticket.asunto}">Asunto del ticket</td>
+                                            <td>
+                                                <span class="badge" th:classappend="
+                                                    ${ticket.estado} == T(com.proyecto.integrador1.proyecto_integrador.entities.Ticket$EstadoTicket).EN_ESPERA ? 'bg-warning' :
+                                                    ${ticket.estado} == T(com.proyecto.integrador1.proyecto_integrador.entities.Ticket$EstadoTicket).RESUELTO ? 'bg-success' :
+                                                    ${ticket.estado} == T(com.proyecto.integrador1.proyecto_integrador.entities.Ticket$EstadoTicket).EN_PROGRESO ? 'bg-info' : 'bg-primary'"
+                                                    th:text="${ticket.estado}">Estado</span>
+                                            </td>
+                                            <td>
+                                                <span class="badge" th:classappend="
+                                                    ${ticket.prioridad} == T(com.proyecto.integrador1.proyecto_integrador.entities.Ticket$PrioridadTicket).URGENTE ? 'bg-danger' :
+                                                    ${ticket.prioridad} == T(com.proyecto.integrador1.proyecto_integrador.entities.Ticket$PrioridadTicket).ALTA ? 'bg-warning' : 'bg-secondary'"
+                                                    th:text="${ticket.prioridad}">Prioridad</span>
+                                            </td>
+                                            <td th:text="${#temporals.format(ticket.fechaCreacion, 'dd/MM/yy')}">01/01/24</td>
+                                        </tr>
+                                        <tr th:if="${ticketsRecientes == null or ticketsRecientes.empty}">
+                                            <td colspan="6" class="text-center text-muted py-4">
+                                                <i class="fas fa-inbox fa-2x mb-2"></i>
+                                                <p class="mb-0">No hay tickets recientes</p>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha - Información y Métricas -->
+                <div class="col-12 col-lg-4">
+                    <!-- Información del Usuario -->
+                    <div class="card admin-card user-info-card">
+                        <div class="card-header bg-transparent border-0 pb-0">
+                            <h4 class="card-title mb-0">
+                                <i class="fas fa-user-shield me-2 text-primary"></i>Información del Administrador
+                            </h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="user-avatar-section text-center mb-4">
+                                <div class="user-avatar mx-auto">
+                                    <i class="fas fa-user-cog"></i>
+                                </div>
+                                <h5 class="mt-3 mb-1" th:text="${usuario.nombreCompleto}">Nombre Administrador</h5>
+                                <p class="text-muted mb-3" th:text="${usuario.email}">admin@huntech.com</p>
+                                <span class="badge bg-primary fs-6">
+                                    <i class="fas fa-shield-alt me-1"></i>
+                                    <span th:text="${usuario.rol.nombreRol}">Administrador</span>
+                                </span>
+                            </div>
+                            
+                            <div class="user-details">
+                                <div class="detail-item">
+                                    <i class="fas fa-calendar text-primary me-2"></i>
+                                    <span>Miembro desde:</span>
+                                    <strong th:text="${#temporals.format(usuario.fechaCreacion, 'dd/MM/yyyy')}">01/01/2024</strong>
+                                </div>
+                                <div class="detail-item">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    <span>Estado:</span>
+                                    <strong th:text="${usuario.activo ? 'Activo' : 'Inactivo'}">Activo</strong>
+                                </div>
+                                <div class="detail-item">
+                                    <i class="fas fa-phone text-info me-2"></i>
+                                    <span>Teléfono:</span>
+                                    <strong th:text="${usuario.telefono ?: 'No especificado'}">+51 999 999 999</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Métricas de Rendimiento -->
+                    <div class="card admin-card mt-4">
+                        <div class="card-header bg-transparent border-0 pb-0">
+                            <h4 class="card-title mb-0">
+                                <i class="fas fa-chart-line me-2 text-primary"></i>Métricas Clave
+                            </h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="metric-item">
+                                <div class="metric-icon bg-success">
+                                    <i class="fas fa-bolt"></i>
+                                </div>
+                                <div class="metric-content">
+                                    <div class="metric-value" th:text="${tiempoRespuestaPromedio ?: '2.5'}">2.5h</div>
+                                    <div class="metric-label">Tiempo Respuesta Promedio</div>
+                                </div>
+                            </div>
+                            
+                            <div class="metric-item">
+                                <div class="metric-icon bg-info">
+                                    <i class="fas fa-user-check"></i>
+                                </div>
+                                <div class="metric-content">
+                                    <div class="metric-value" th:text="${tecnicosActivos ?: '8'}">8</div>
+                                    <div class="metric-label">Técnicos Activos</div>
+                                </div>
+                            </div>
+                            
+                            <div class="metric-item">
+                                <div class="metric-icon bg-warning">
+                                    <i class="fas fa-building"></i>
+                                </div>
+                                <div class="metric-content">
+                                    <div class="metric-value" th:text="${empresasActivas ?: '15'}">15</div>
+                                    <div class="metric-label">Empresas Activas</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Acciones del Sistema -->
+                    <div class="card admin-card mt-4">
+                        <div class="card-header bg-transparent border-0 pb-0">
+                            <h4 class="card-title mb-0">
+                                <i class="fas fa-cog me-2 text-primary"></i>Configuración del Sistema
+                            </h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="system-actions">
+                                <a href="#" class="system-action-item">
+                                    <i class="fas fa-database text-primary"></i>
+                                    <span>Backup Database</span>
+                                    <i class="fas fa-chevron-right text-muted"></i>
+                                </a>
+                                <a href="#" class="system-action-item">
+                                    <i class="fas fa-bell text-warning"></i>
+                                    <span>Notificaciones</span>
+                                    <i class="fas fa-chevron-right text-muted"></i>
+                                </a>
+                                <a href="#" class="system-action-item">
+                                    <i class="fas fa-users text-info"></i>
+                                    <span>Gestión de Roles</span>
+                                    <i class="fas fa-chevron-right text-muted"></i>
+                                </a>
+                                <a href="#" class="system-action-item">
+                                    <i class="fas fa-chart-pie text-success"></i>
+                                    <span>Reportes Avanzados</span>
+                                    <i class="fas fa-chevron-right text-muted"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </th:block>
+
+    <th:block th:fragment="script">
+        <style>
+            /* Estilos Personalizados para el Panel de Administración */
+            .bg-gradient-primary {
+                background: linear-gradient(135deg, #2c3e50 0%, #34495e 50%, #2c3e50 100%) !important;
+            }
+            
+            .admin-header {
+                border-bottom: 3px solid #3498db;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            }
+            
+            .avatar-circle {
+                width: 80px;
+                height: 80px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+            }
+            
+            /* Tarjetas de Estadísticas */
+            .stat-card {
+                background: white;
+                border-radius: 15px;
+                padding: 1.5rem;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+                border: 1px solid #e9ecef;
+                transition: all 0.3s ease;
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                height: 100%;
+            }
+            
+            .stat-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            }
+            
+            .stat-primary { border-left: 4px solid #3498db; }
+            .stat-warning { border-left: 4px solid #f39c12; }
+            .stat-success { border-left: 4px solid #27ae60; }
+            .stat-info { border-left: 4px solid #17a2b8; }
+            
+            .stat-icon {
+                width: 60px;
+                height: 60px;
+                border-radius: 12px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.5rem;
+                color: white;
+            }
+            
+            .stat-primary .stat-icon { background: #3498db; }
+            .stat-warning .stat-icon { background: #f39c12; }
+            .stat-success .stat-icon { background: #27ae60; }
+            .stat-info .stat-icon { background: #17a2b8; }
+            
+            .stat-number {
+                font-size: 2rem;
+                font-weight: bold;
+                line-height: 1;
+                margin-bottom: 0.25rem;
+            }
+            
+            .stat-label {
+                color: #6c757d;
+                font-weight: 600;
+                margin-bottom: 0.25rem;
+            }
+            
+            .stat-trend {
+                font-size: 0.8rem;
+                font-weight: 600;
+            }
+            
+            /* Tarjetas de Acción */
+            .action-card {
+                display: block;
+                background: white;
+                border-radius: 12px;
+                padding: 1.5rem;
+                text-decoration: none;
+                color: inherit;
+                border: 2px solid transparent;
+                transition: all 0.3s ease;
+                text-align: center;
+                height: 100%;
+            }
+            
+            .action-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+                border-color: #3498db;
+                color: inherit;
+                text-decoration: none;
+            }
+            
+            .action-icon {
+                width: 60px;
+                height: 60px;
+                border-radius: 12px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin: 0 auto 1rem;
+                font-size: 1.5rem;
+                color: white;
+            }
+            
+            .action-content h6 {
+                margin-bottom: 0.25rem;
+                font-weight: 600;
+            }
+            
+            .action-content small {
+                color: #6c757d;
+            }
+            
+            /* Tarjetas de Administración */
+            .admin-card {
+                border: none;
+                border-radius: 15px;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+                transition: all 0.3s ease;
+            }
+            
+            .admin-card:hover {
+                box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            }
+            
+            .section-title {
+                color: #2c3e50;
+                font-weight: 700;
+                border-left: 4px solid #3498db;
+                padding-left: 1rem;
+            }
+            
+            /* Información del Usuario */
+            .user-info-card {
+                background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            }
+            
+            .user-avatar {
+                width: 100px;
+                height: 100px;
+                border-radius: 50%;
+                background: linear-gradient(135deg, #3498db, #2980b9);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 2.5rem;
+                color: white;
+                box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+            }
+            
+            .user-details .detail-item {
+                display: flex;
+                align-items: center;
+                padding: 0.75rem 0;
+                border-bottom: 1px solid #e9ecef;
+            }
+            
+            .user-details .detail-item:last-child {
+                border-bottom: none;
+            }
+            
+            .user-details .detail-item span {
+                flex: 1;
+                color: #6c757d;
+            }
+            
+            /* Métricas */
+            .metric-item {
+                display: flex;
+                align-items: center;
+                padding: 1rem 0;
+                border-bottom: 1px solid #e9ecef;
+            }
+            
+            .metric-item:last-child {
+                border-bottom: none;
+            }
+            
+            .metric-icon {
+                width: 50px;
+                height: 50px;
+                border-radius: 10px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-right: 1rem;
+                color: white;
+                font-size: 1.25rem;
+            }
+            
+            .metric-value {
+                font-size: 1.5rem;
+                font-weight: bold;
+                line-height: 1;
+                margin-bottom: 0.25rem;
+            }
+            
+            .metric-label {
+                color: #6c757d;
+                font-size: 0.9rem;
+            }
+            
+            /* Acciones del Sistema */
+            .system-action-item {
+                display: flex;
+                align-items: center;
+                padding: 0.75rem 0;
+                text-decoration: none;
+                color: inherit;
+                border-bottom: 1px solid #e9ecef;
+                transition: all 0.3s ease;
+            }
+            
+            .system-action-item:last-child {
+                border-bottom: none;
+            }
+            
+            .system-action-item:hover {
+                color: #3498db;
+                text-decoration: none;
+                padding-left: 0.5rem;
+            }
+            
+            .system-action-item i:first-child {
+                width: 30px;
+                font-size: 1.1rem;
+            }
+            
+            .system-action-item span {
+                flex: 1;
+                font-weight: 500;
+            }
+            
+            /* Tabla Mejorada */
+            .table th {
+                border-top: none;
+                font-weight: 600;
+                color: #2c3e50;
+                background: #f8f9fa;
+            }
+            
+            .table td {
+                vertical-align: middle;
+            }
+            
+            /* Responsive */
+            @media (max-width: 768px) {
+                .stat-card {
+                    padding: 1rem;
+                }
+                
+                .stat-number {
+                    font-size: 1.5rem;
+                }
+                
+                .stat-icon {
+                    width: 50px;
+                    height: 50px;
+                    font-size: 1.25rem;
+                }
+                
+                .avatar-circle {
+                    width: 60px;
+                    height: 60px;
+                }
+                
+                .user-avatar {
+                    width: 80px;
+                    height: 80px;
+                    font-size: 2rem;
+                }
+            }
+        </style>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                // Animación para las tarjetas de estadísticas
+                const statCards = document.querySelectorAll('.stat-card');
+                statCards.forEach((card, index) => {
+                    card.style.animationDelay = `${index * 0.1}s`;
+                    card.classList.add('animate__animated', 'animate__fadeInUp');
+                });
+                
+                // Actualizar hora en tiempo real
+                function updateTime() {
+                    const now = new Date();
+                    document.getElementById('current-time').textContent = 
+                        now.toLocaleDateString('es-ES', { 
+                            weekday: 'long', 
+                            year: 'numeric', 
+                            month: 'long', 
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        });
+                }
+                
+                updateTime();
+                setInterval(updateTime, 60000);
+                
+                // Efecto de carga para las métricas
+                const metrics = document.querySelectorAll('.metric-value');
+                metrics.forEach(metric => {
+                    const finalValue = metric.textContent;
+                    metric.textContent = '0';
+                    
+                    let current = 0;
+                    const increment = parseInt(finalValue) / 50;
+                    const timer = setInterval(() => {
+                        current += increment;
+                        if (current >= parseInt(finalValue)) {
+                            metric.textContent = finalValue;
+                            clearInterval(timer);
+                        } else {
+                            metric.textContent = Math.floor(current);
+                        }
+                    }, 50);
+                });
+            });
+        </script>
+    </th:block>
+</body>
+</html>

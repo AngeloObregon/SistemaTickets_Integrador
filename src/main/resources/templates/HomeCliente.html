@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" 
+      th:replace="~{layouts/base :: layout(~{::title}, ~{::content}, ~{::script})}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio - Sistema de Tickets</title>
+</head>
+
+<body>
+    <th:block th:fragment="content">
+        <!-- Hero Section -->
+        <section class="hero-section bg-gradient-primary text-white py-5">
+            <div class="container py-4">
+                <div class="row align-items-center">
+                    <div class="col-lg-6">
+                        <div class="hero-content">
+                            <h1 class="display-5 fw-bold mb-3">
+                                Bienvenido, <span th:text="${usuario.nombreCompleto}"></span>!
+                            </h1>
+                            <p class="lead mb-4 opacity-75">
+                                Gestiona tus solicitudes de soporte técnico de manera eficiente y rápida.
+                            </p>
+                            <div class="hero-stats row g-4 mb-4">
+                                <div class="col-6 col-sm-3">
+                                    <div class="text-center">
+                                        <div class="h3 fw-bold mb-1" th:text="${ticketsResueltos ?: '1,250+'}">1,250+</div>
+                                        <small class="opacity-75">Tickets Resueltos</small>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-sm-3">
+                                    <div class="text-center">
+                                        <div class="h3 fw-bold mb-1" th:text="${clientesSatisfechos ?: '98%'}">98%</div>
+                                        <small class="opacity-75">Satisfacción</small>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-sm-3">
+                                    <div class="text-center">
+                                        <div class="h3 fw-bold mb-1" th:text="${empresasAsociadas ?: '4'}">4</div>
+                                        <small class="opacity-75">Empresas</small>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-sm-3">
+                                    <div class="text-center">
+                                        <div class="h3 fw-bold mb-1" th:text="${tiempoRespuesta ?: '2h'}">2h</div>
+                                        <small class="opacity-75">Respuesta</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="hero-actions">
+                                <a th:href="@{/generar-ticket}" class="btn btn-light btn-lg me-3">
+                                    <i class="fas fa-plus-circle me-2"></i>Nuevo Ticket
+                                </a>
+                                <a th:href="@{/mis-solicitudes}" class="btn btn-outline-light btn-lg">
+                                    <i class="fas fa-list me-2"></i>Mis Solicitudes
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 text-center">
+                        <div class="hero-image">
+                            <img th:src="@{/IMG/usuario.jpg}" alt="HuntTech" class="img-fluid rounded-3 shadow" 
+                                 style="max-height: 200px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Actions -->
+        <section class="quick-actions py-4 bg-light">
+            <div class="container">
+                <div class="row g-3">
+                    <div class="col-md-3 col-6">
+                        <a th:href="@{/generar-ticket}" class="card action-card text-center text-decoration-none h-100">
+                            <div class="card-body py-4">
+                                <div class="action-icon mb-3">
+                                    <i class="fas fa-plus-circle fa-2x text-primary"></i>
+                                </div>
+                                <h6 class="card-title mb-1">Nuevo Ticket</h6>
+                                <small class="text-muted">Crear solicitud</small>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <a th:href="@{/mis-solicitudes}" class="card action-card text-center text-decoration-none h-100">
+                            <div class="card-body py-4">
+                                <div class="action-icon mb-3">
+                                    <i class="fas fa-ticket-alt fa-2x text-success"></i>
+                                </div>
+                                <h6 class="card-title mb-1">Mis Solicitudes</h6>
+                                <small class="text-muted">Ver todas</small>
+                            </div>
+                        </a>
+                    </div>
+                    <!-- En los filtros, cambia a mayúsculas -->
+                    <div class="col-md-3 col-6">
+                        <a th:href="@{/mis-solicitudes(estado='EN_PROGRESO')}" class="card action-card text-center text-decoration-none h-100">
+                            <div class="card-body py-4">
+                                <div class="action-icon mb-3">
+                                    <i class="fas fa-spinner fa-2x text-warning"></i>
+                                </div>
+                                <h6 class="card-title mb-1">En Progreso</h6>
+                                <small class="text-muted">Solicitudes activas</small>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <a th:href="@{/mis-solicitudes(estado='RESUELTO')}" class="card action-card text-center text-decoration-none h-100">
+                            <div class="card-body py-4">
+                                <div class="action-icon mb-3">
+                                    <i class="fas fa-check-circle fa-2x text-info"></i>
+                                </div>
+                                <h6 class="card-title mb-1">Resueltos</h6>
+                                <small class="text-muted">Completados</small>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Misión y Visión -->
+        <section class="mission-vision py-5">
+            <div class="container">
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="card-header bg-transparent border-0 py-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-wrapper bg-primary text-white rounded-circle me-3">
+                                        <i class="fas fa-bullseye"></i>
+                                    </div>
+                                    <h4 class="mb-0">Nuestra Misión</h4>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <p class="card-text text-muted">
+                                    Proporcionar a nuestros clientes una experiencia adecuada y amigable para la gestión
+                                    de solicitudes de servicio técnico con herramientas apropiadas y un proceso de
+                                    administración de tickets con el cual puedan realizar las operaciones de manera
+                                    eficiente y efectiva.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="card-header bg-transparent border-0 py-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-wrapper bg-success text-white rounded-circle me-3">
+                                        <i class="fas fa-eye"></i>
+                                    </div>
+                                    <h4 class="mb-0">Nuestra Visión</h4>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <p class="card-text text-muted">
+                                    Convertirnos en una empresa con el mayor prestigio a nivel nacional e internacional,
+                                    ofreciendo servicios de alta calidad utilizando tecnologías adecuadas para poder
+                                    desarrollar softwares robustos, escalables y adaptables a las necesidades cambiantes
+                                    del mercado.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="cta-section py-5 bg-dark text-white">
+            <div class="container text-center">
+                <h2 class="mb-3">¿Necesitas ayuda inmediata?</h2>
+                <p class="lead mb-4 opacity-75">
+                    Nuestro equipo de soporte está listo para asistirte
+                </p>
+                <div class="cta-buttons">
+                    <a th:href="@{/generar-ticket}" class="btn btn-primary btn-lg me-3">
+                        <i class="fas fa-plus-circle me-2"></i>Crear Ticket
+                    </a>
+                    <a th:href="@{/mis-solicitudes}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-list me-2"></i>Ver Mis Solicitudes
+                    </a>
+                </div>
+            </div>
+        </section>
+    </th:block>
+
+    <th:block th:fragment="script">
+        <style>
+            .bg-gradient-primary {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            }
+            
+            .hero-section {
+                border-radius: 0 0 20px 20px;
+            }
+            
+            .action-card {
+                transition: transform 0.2s ease, box-shadow 0.2s ease;
+                border: 1px solid #e9ecef;
+            }
+            
+            .action-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+                border-color: #007bff;
+            }
+            
+            .icon-wrapper {
+                width: 50px;
+                height: 50px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            .quick-actions {
+                margin-top: -50px;
+                position: relative;
+                z-index: 10;
+            }
+            
+            @media (max-width: 768px) {
+                .quick-actions {
+                    margin-top: 0;
+                }
+                
+                .hero-section {
+                    border-radius: 0;
+                }
+            }
+        </style>
+    </th:block>
+</body>
+</html>
